@@ -47,7 +47,7 @@ public class TransactionsAdapter extends RecyclerView.Adapter<RecyclerView.ViewH
 
     @Override
     public int getItemViewType(int position) {
-        return position == items.size() ? TYPE_LOAD_MORE : TYPE_ROW;
+        return position >= items.size() - 1 ? TYPE_LOAD_MORE : TYPE_ROW;
     }
 
     @NonNull
