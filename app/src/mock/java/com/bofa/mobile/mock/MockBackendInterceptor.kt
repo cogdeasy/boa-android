@@ -5,11 +5,11 @@ import com.google.gson.Gson
 import com.google.gson.JsonObject
 import com.bofa.mobile.model.TransactionPage
 import okhttp3.Interceptor
-import okhttp3.MediaType
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
-import okhttp3.ResponseBody
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import java.math.BigDecimal
 
@@ -30,7 +30,7 @@ class MockBackendInterceptor @JvmOverloads constructor(
         return try {
             val user = authenticate(request) ?: return error(request, 401, "UNAUTHORIZED", "Bad credentials")
             val body = route(request, user)
-            respond(request, if (request.method() == "POST") 201 else 200, gson.toJson(body))
+            respond(request, if (request.method == "POST") 201 else 200, gson.toJson(body))
         } catch (e: MockBank.MockException) {
             error(request, e.status, e.code, e.message)
         }
@@ -46,9 +46,9 @@ class MockBackendInterceptor @JvmOverloads constructor(
     }
 
     private fun route(request: Request, user: MockBank.SeedUser): Any {
-        val url = request.url()
-        val path = url.encodedPath()
-        val method = request.method()
+        val url = request.url
+        val path = url.encodedPath
+        val method = request.method
         val segments = path.trim('/').split('/')
 
         if (path.startsWith("/api/v1/payments/")) {
@@ -129,12 +129,12 @@ class MockBackendInterceptor @JvmOverloads constructor(
 
     private fun body(request: Request): JsonObject {
         val buffer = Buffer()
-        request.body()?.writeTo(buffer)
+        request.body?.writeTo(buffer)
         return gson.fromJson(buffer.readUtf8(), JsonObject::class.java) ?: JsonObject()
     }
 
     private fun bodyField(request: Request, name: String): String? =
-        if (request.method() == "POST") body(request).optStr(name) else null
+        if (request.method == "POST") body(request).optStr(name) else null
 
     private fun JsonObject.str(name: String): String =
         optStr(name) ?: throw MockBank.MockException(400, "MISSING_FIELD", "$name is required")
@@ -153,11 +153,11 @@ class MockBackendInterceptor @JvmOverloads constructor(
             .protocol(Protocol.HTTP_1_1)
             .code(status)
             .message(if (status < 400) "OK" else "Error")
-            .body(ResponseBody.create(JSON, json))
+            .body(json.toResponseBody(JSON))
             .build()
 
     companion object {
-        private val JSON = MediaType.parse("application/json; charset=utf-8")
+        private val JSON = "application/json; charset=utf-8".toMediaType()
 
         @JvmStatic
         val shared: MockBank by lazy { MockBank() }
