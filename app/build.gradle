@@ -105,3 +105,16 @@ dependencies {
     testImplementation 'org.mockito:mockito-core:2.28.2'
     testImplementation "com.squareup.okhttp3:mockwebserver:$okhttp_version"
 }
+
+// Robolectric 4.5.1 pulls in Guava 27.0.1 and Bouncy Castle 1.65, both with open advisories.
+// Newer Robolectric needs a newer AGP/JDK, so pin the two transitives to patched releases instead.
+configurations.matching { it.name.contains('UnitTest') && it.name.endsWith('Classpath') }.all {
+    // Guava 32.1+ publishes android and jre variants; unit tests run on the host JVM.
+    attributes.attribute(Attribute.of('org.gradle.jvm.environment', String), 'standard-jvm')
+    resolutionStrategy {
+        force 'com.google.guava:guava:33.7.2-jre'
+        dependencySubstitution {
+            substitute module('org.bouncycastle:bcprov-jdk15on') with module('org.bouncycastle:bcprov-jdk18on:1.85.2')
+        }
+    }
+}
