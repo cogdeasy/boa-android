@@ -18,7 +18,6 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 import okhttp3.OkHttpClient;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -35,14 +34,10 @@ public final class ApiClient {
     private ApiClient(Context context) {
         gson = new GsonBuilder().create();
 
-        HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-        logging.setLevel(HttpLoggingInterceptor.Level.BODY);
-
         OkHttpClient.Builder builder = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
-                .addInterceptor(new AuthInterceptor())
-                .addInterceptor(logging);
+                .addInterceptor(new AuthInterceptor());
 
         if (BuildConfig.ALLOW_INSECURE_TLS) {
             trustAllCertificates(builder);
