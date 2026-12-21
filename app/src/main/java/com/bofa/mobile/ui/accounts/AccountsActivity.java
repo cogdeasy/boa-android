@@ -24,6 +24,7 @@ import com.bofa.mobile.ui.help.HelpActivity;
 import com.bofa.mobile.ui.payments.PaymentsActivity;
 import com.bofa.mobile.ui.transactions.TransactionHistoryActivity;
 import com.bofa.mobile.ui.transfer.TransferActivity;
+import com.bofa.mobile.util.AccountNumbers;
 import com.bofa.mobile.util.Money;
 
 import java.math.BigDecimal;
@@ -131,8 +132,7 @@ public class AccountsActivity extends BaseActivity implements AccountsAdapter.On
 
     @Override
     public void onAccountClick(Account account) {
-        Log.d(TAG, "Opening activity for account " + account.getAccountNumber()
-                + " available=" + account.getAvailableBalance());
+        Log.d(TAG, "Opening activity for account " + AccountNumbers.mask(account.getAccountNumber()));
         Intent intent = new Intent(this, TransactionHistoryActivity.class);
         intent.putExtra(TransactionHistoryActivity.EXTRA_ACCOUNT, account);
         startActivity(intent);

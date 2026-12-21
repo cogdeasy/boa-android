@@ -22,6 +22,7 @@ import com.bofa.mobile.model.Account;
 import com.bofa.mobile.model.Transaction;
 import com.bofa.mobile.model.TransactionPage;
 import com.bofa.mobile.ui.common.BaseActivity;
+import com.bofa.mobile.util.AccountNumbers;
 import com.bofa.mobile.util.BankDates;
 import com.bofa.mobile.util.Money;
 
@@ -96,7 +97,8 @@ public class TransactionHistoryActivity extends BaseActivity {
 
     private void loadPage(final int requestedPage) {
         setLoading(requestedPage == 0);
-        Log.d(TAG, "Loading page " + requestedPage + " for " + account.getAccountNumber());
+        Log.d(TAG, "Loading page " + requestedPage + " for "
+                + AccountNumbers.mask(account.getAccountNumber()));
         ApiClient.coreBanking().getTransactions(account.getAccountNumber(),
                 BankDates.daysAgo(HISTORY_DAYS), BankDates.today(), requestedPage, PAGE_SIZE)
                 .enqueue(new Callback<TransactionPage>() {

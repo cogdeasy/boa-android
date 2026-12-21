@@ -23,6 +23,7 @@ import com.bofa.mobile.model.TransferResponse;
 import com.bofa.mobile.ui.common.AccountSpinners;
 import com.bofa.mobile.ui.common.AccountsCache;
 import com.bofa.mobile.ui.common.BaseActivity;
+import com.bofa.mobile.util.AccountNumbers;
 import com.bofa.mobile.util.Money;
 
 import java.math.BigDecimal;
@@ -145,8 +146,8 @@ public class TransferActivity extends BaseActivity {
         }
         TransferRequest request = new TransferRequest(from.getAccountNumber(), to.getAccountNumber(),
                 Money.toWire(amount), memoField.getText().toString().trim(), idempotencyKey);
-        Log.i(TAG, "POST /transfers from=" + from.getAccountNumber() + " to=" + to.getAccountNumber()
-                + " amount=" + request.getAmount());
+        Log.i(TAG, "POST /transfers from=" + AccountNumbers.mask(from.getAccountNumber())
+                + " to=" + AccountNumbers.mask(to.getAccountNumber()));
 
         setLoading(true);
         ApiClient.coreBanking().createTransfer(request).enqueue(new Callback<TransferResponse>() {

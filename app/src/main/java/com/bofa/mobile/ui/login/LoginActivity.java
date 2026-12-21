@@ -73,7 +73,7 @@ public class LoginActivity extends AppCompatActivity {
         }
         showError(null);
         setLoading(true);
-        Log.d(TAG, "Signing in " + username + " remember=" + rememberBox.isChecked());
+        Log.d(TAG, "Signing in remember=" + rememberBox.isChecked());
 
         SessionManager.get().setCredentials(username, password, rememberBox.isChecked());
         ApiClient.coreBanking().getCurrentCustomer().enqueue(new Callback<Customer>() {
