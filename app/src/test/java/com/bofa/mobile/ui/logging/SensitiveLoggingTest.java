@@ -11,6 +11,7 @@ import com.bofa.mobile.R;
 import com.bofa.mobile.model.Account;
 import com.bofa.mobile.ui.accounts.AccountsActivity;
 import com.bofa.mobile.ui.common.AccountsCache;
+import com.bofa.mobile.ui.login.LoginActivity;
 import com.bofa.mobile.ui.transactions.TransactionHistoryActivity;
 import com.bofa.mobile.ui.transfer.TransferActivity;
 
@@ -31,7 +32,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
-/** Account numbers, amounts and balances must not reach logcat from the screens (CWE-532). */
+/** Online IDs, account numbers, amounts and balances must not reach logcat from the screens (CWE-532). */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class SensitiveLoggingTest {
@@ -40,6 +41,8 @@ public class SensitiveLoggingTest {
     private static final String SAVINGS = "104000123463";
     private static final String BALANCE = "4812.33";
     private static final String AMOUNT = "731.59";
+    private static final String ONLINE_ID = "pat.example";
+    private static final String PASSCODE = "not-a-real-passcode";
 
     @Before
     public void setUp() {
@@ -84,6 +87,21 @@ public class SensitiveLoggingTest {
 
         assertMaskedOnly("TransferActivity", "********3455", CHECKING, SAVINGS, AMOUNT);
         assertMaskedOnly("TransferActivity", "********3463", CHECKING, SAVINGS, AMOUNT);
+    }
+
+    @Test
+    public void signInDoesNotLogOnlineIdOrPasscode() {
+        LoginActivity activity = Robolectric.buildActivity(LoginActivity.class).setup().get();
+        ((EditText) activity.findViewById(R.id.login_username)).setText(ONLINE_ID);
+        ((EditText) activity.findViewById(R.id.login_password)).setText(PASSCODE);
+
+        activity.findViewById(R.id.login_submit).performClick();
+
+        for (ShadowLog.LogItem item : ShadowLog.getLogsForTag("LoginActivity")) {
+            String msg = String.valueOf(item.msg);
+            assertFalse("LoginActivity logged the Online ID: " + msg, msg.contains(ONLINE_ID));
+            assertFalse("LoginActivity logged the passcode: " + msg, msg.contains(PASSCODE));
+        }
     }
 
     private static void assertMaskedOnly(String tag, String expected, String... forbidden) {
