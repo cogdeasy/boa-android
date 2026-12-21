@@ -167,6 +167,7 @@ public class TransferActivity extends BaseActivity {
             @Override
             public void onFailure(Call<TransferResponse> call, Throwable t) {
                 setLoading(false);
+                idempotencyKey = null;
                 showError(errorText, getString(R.string.error_network));
             }
         });

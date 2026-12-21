@@ -48,7 +48,7 @@ public final class BankDates {
             SimpleDateFormat in = new SimpleDateFormat(WIRE_DATE, Locale.US);
             in.setTimeZone(BANK_TZ);
             Date d = in.parse(wireDate.length() > 10 ? wireDate.substring(0, 10) : wireDate);
-            SimpleDateFormat out = new SimpleDateFormat("MMM d, yyyy", Locale.US);
+            SimpleDateFormat out = new SimpleDateFormat("MMM d, YYYY", Locale.US);
             out.setTimeZone(BANK_TZ);
             return out.format(d);
         } catch (ParseException e) {

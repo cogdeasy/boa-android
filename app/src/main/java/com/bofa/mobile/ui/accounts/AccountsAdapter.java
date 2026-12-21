@@ -46,7 +46,7 @@ public class AccountsAdapter extends RecyclerView.Adapter<AccountsAdapter.Holder
         final Account account = accounts.get(position);
         holder.name.setText(account.getNickname());
         holder.number.setText(account.getMaskedNumber());
-        holder.available.setText(Money.format(account.getAvailableBalance()));
+        holder.available.setText(Money.format(account.getLedgerBalance()));
         holder.ledger.setText(holder.itemView.getContext().getString(R.string.accounts_ledger,
                 Money.format(account.getLedgerBalance())));
         if (Money.isPositive(account.getHoldAmount())) {
