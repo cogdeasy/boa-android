@@ -1,6 +1,7 @@
 package com.bofa.mobile.ui.logging;
 
 import android.content.Intent;
+import android.os.Looper;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AlertDialog;
@@ -28,6 +29,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
+import static org.robolectric.Shadows.shadowOf;
 
 /** Account numbers, amounts and balances must not reach logcat from the screens (CWE-532). */
 @RunWith(RobolectricTestRunner.class)
@@ -77,6 +79,8 @@ public class SensitiveLoggingTest {
 
         activity.findViewById(R.id.transfer_submit).performClick();
         ((AlertDialog) ShadowDialog.getLatestDialog()).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        // AlertDialog delivers the button click through a posted message.
+        shadowOf(Looper.getMainLooper()).idle();
 
         assertMaskedOnly("TransferActivity", "********3455", CHECKING, SAVINGS, AMOUNT);
         assertMaskedOnly("TransferActivity", "********3463", CHECKING, SAVINGS, AMOUNT);
